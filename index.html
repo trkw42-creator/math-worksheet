@@ -33,7 +33,7 @@ button,input,select{font:inherit;color:inherit}
 .grid.l43{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
 .c{align-items:center}
 .grid.l43 .c{padding:3mm 2mm}
-.c .tag{top:auto!important;left:2mm!important;bottom:2mm}
+.c .tag{top:2.5mm!important;left:auto!important;right:2mm}
 .c.ex{background:#f3f3f3}
 .c .tag{position:absolute;left:1.6mm;top:10mm;font-size:8pt;border:1px solid #777;border-radius:1.5mm;padding:0 1mm;color:#444}
 .c .rm{position:absolute;right:3mm;bottom:2mm;font-size:10pt}
@@ -44,6 +44,9 @@ button,input,select{font:inherit;color:inherit}
 .g i.cy{font-size:calc(var(--s)*.4);color:#999}
 .g i.ln{border-bottom:2px solid #111}
 .g i.cy.ans{color:#c62828}
+.g i.mk{font-size:calc(var(--s)*.5);color:#c62828;justify-content:flex-start;padding-left:.6mm}
+.exw{display:flex;flex-direction:column;align-items:center;gap:2mm}
+.chk{font-size:11pt;color:#c62828;white-space:nowrap}
 .g i.br{border-left:0;position:relative}
 .g i.br::before{content:"";position:absolute;left:-1.6mm;top:-2px;width:2.2mm;height:calc(100% + 1px);border-right:2px solid #111;border-radius:0 70% 70% 0/0 50% 50% 0}
 .ans{color:#c62828}
@@ -182,14 +185,17 @@ function vert(t,a,b,show){
   return drawGrid(M,H,show);
 }
 function ldiv(t,a,b,show){
-  const s=solve(t,a,b),A=String(a),D=LO.dd,W=LO.work,M=[],H=[];
+  const s=solve(t,a,b),A=String(a),D=LO.dd,W=LO.work,M=[],H=[],X=show?1:0;
   const Q=show?String(s.q).padStart(D,' '):''.padStart(D,' ');
-  M.push([{nb:1},...[...Q].map(c=>({ch:c==' '?'':c,cls:'ln'+(show?' ans':'')}))]);H.push(1);
-  M.push([{nb:1,ch:String(b)},...[...A.padStart(D,' ')].map((c,i)=>({ch:c==' '?'':c,cls:i==0?'br':''}))]);H.push(1);
+  const tail=()=>X?[{nb:1,cls:'mk'}]:[];
+  M.push([{nb:1},...[...Q].map(c=>({ch:c==' '?'':c,cls:'ln'+(show?' ans':'')})),...tail()]);H.push(1);
+  M.push([{nb:1,ch:String(b)},...[...A.padStart(D,' ')].map((c,i)=>({ch:c==' '?'':c,cls:i==0?'br':''})),...tail()]);H.push(1);
   const steps=[];
   if(show){let rem=a;const qs=String(s.q).padStart(D,'0');for(let i=0;i<D;i++){const d=+qs[i];if(!d)continue;const prod=b*d*10**(D-1-i);rem-=prod;steps.push(prod,rem)}}
-  for(let k=0;k<W;k++){const v=steps[k],str=v===undefined?'':String(v).padStart(D,' ');M.push([{nb:1},...Array.from({length:D},(_,i)=>({ch:str[i]&&str[i]!=' '?str[i]:'',cls:(k%2==0&&show&&v!==undefined?'ln':'')+(v!==undefined?' ans':'')}))]);H.push(1)}
-  return drawGrid(M,H,show);
+  for(let k=0;k<(show?steps.length:W);k++){const v=steps[k],str=v===undefined?'':String(v).padStart(D,' ');M.push([{nb:1},...Array.from({length:D},(_,i)=>({ch:str[i]&&str[i]!=' '?str[i]:'',cls:(k%2==0&&show&&v!==undefined?'ln':'')+(v!==undefined?' ans':'')})),...(X?[{nb:1,cls:'mk',ch:v!==undefined?String.fromCharCode(0x2776+k):''}]:[])]);H.push(1)}
+  const g=drawGrid(M,H,show);
+  if(!show)return g;
+  return `<div class="exw">${g}<div class="chk">${b} × ${s.q}${s.r?' + '+s.r:''} = ${a}</div></div>`;
 }
 const stamp=(d=new Date())=>{const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}.${z(d.getMonth()+1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
 const STAMP_JS="(()=>{const f=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0'),t=d.getFullYear()+'.'+z(d.getMonth()+1)+'.'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());document.querySelectorAll('.pt').forEach(e=>e.textContent=t)};f();addEventListener('beforeprint',f)})();";
