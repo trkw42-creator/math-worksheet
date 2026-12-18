@@ -181,22 +181,19 @@ function vert(t,a,b,show){
   if(L.carry)row(show?carryStr(t,a,b,C):'','',show?'cy ans':'cy',.6);
   row(String(a),'');
   row(String(b),op,'ln');
-  if(t.id=='mul22'){row(show?String(a*(b%10)):'','',show?'ans':'');row(show?String(a*Math.floor(b/10)*10):'','',show?'ln ans':'')}
+  if(t.id=='mul22'){row(show?String(a*(b%10)):'','',show?'ans':'');row(show?String(a*Math.floor(b/10)*10):'',show?'+':'',show?'ln ans':'')}
   row(show?String(s.ans):'','',show?'ans':'');
   return drawGrid(M,H,show);
 }
 function ldiv(t,a,b,show){
-  const s=solve(t,a,b),A=String(a),D=LO.dd,W=LO.work,M=[],H=[],X=show?1:0;
+  const s=solve(t,a,b),A=String(a),D=LO.dd,W=LO.work,M=[],H=[];
   const Q=show?String(s.q).padStart(D,' '):''.padStart(D,' ');
-  const tail=()=>X?[{nb:1,cls:'mk'}]:[];
-  M.push([{nb:1},...[...Q].map(c=>({ch:c==' '?'':c,cls:'ln'+(show?' ans':'')})),...tail()]);H.push(1);
-  M.push([{nb:1,ch:String(b)},...[...A.padStart(D,' ')].map((c,i)=>({ch:c==' '?'':c,cls:i==0?'br':''})),...tail()]);H.push(1);
+  M.push([{nb:1},...[...Q].map(c=>({ch:c==' '?'':c,cls:'ln'+(show?' ans':'')}))]);H.push(1);
+  M.push([{nb:1,ch:String(b)},...[...A.padStart(D,' ')].map((c,i)=>({ch:c==' '?'':c,cls:i==0?'br':''}))]);H.push(1);
   const steps=[];
-  const labs=[];if(show){let rem=a;const qs=String(s.q).padStart(D,'0');for(let i=0;i<D;i++){const d=+qs[i];if(!d)continue;const m=d*10**(D-1-i),prod=b*m;labs.push(`${b}×${m}`,`${rem}−${prod}`);rem-=prod;steps.push(prod,rem)}}
-  for(let k=0;k<(show?steps.length:W);k++){const v=steps[k],str=v===undefined?'':String(v).padStart(D,' ');M.push([{nb:1},...Array.from({length:D},(_,i)=>({ch:str[i]&&str[i]!=' '?str[i]:'',cls:(k%2==0&&show&&v!==undefined?'ln':'')+(v!==undefined?' ans':'')})),...(X?[{nb:1,cls:'mk',ch:v!==undefined?String.fromCharCode(0x2776+k):''}]:[])]);H.push(1)}
-  const g=drawGrid(M,H,show,0,X?(Math.ceil(labs.length/2)*4.5+5):0);
-  if(!show)return g;
-  return `<div class="exw">${g}<div class="stp">${labs.map((l,k)=>`<span>${String.fromCharCode(0x2776+k)} ${l}</span>`).join('')}</div></div>`;
+  if(show){let rem=a;const qs=String(s.q).padStart(D,'0');for(let i=0;i<D;i++){const d=+qs[i];if(!d)continue;const prod=b*d*10**(D-1-i);rem-=prod;steps.push(prod,rem)}}
+  for(let k=0;k<W;k++){const v=steps[k],str=v===undefined?'':String(v).padStart(D,' ');M.push([{nb:1,ch:show&&k%2==0&&v!==undefined?'−':'',cls:'ans'},...Array.from({length:D},(_,i)=>({ch:str[i]&&str[i]!=' '?str[i]:'',cls:(k%2==0&&show&&v!==undefined?'ln':'')+(v!==undefined?' ans':'')}))]);H.push(1)}
+  return drawGrid(M,H,show);
 }
 const stamp=(d=new Date())=>{const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}.${z(d.getMonth()+1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
 const STAMP_JS="(()=>{const f=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0'),t=d.getFullYear()+'.'+z(d.getMonth()+1)+'.'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());document.querySelectorAll('.pt').forEach(e=>e.textContent=t)};f();addEventListener('beforeprint',f)})();";
