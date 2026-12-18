@@ -44,9 +44,10 @@ button,input,select{font:inherit;color:inherit}
 .g i.cy{font-size:calc(var(--s)*.4);color:#999}
 .g i.ln{border-bottom:2px solid #111}
 .g i.cy.ans{color:#c62828}
-.g i.mk{font-size:7pt;white-space:nowrap;color:#c62828;justify-content:flex-start;padding-left:.6mm}
+.g i.mk{font-size:calc(var(--s)*.5);color:#c62828;justify-content:flex-start;padding-left:.6mm}
 .exw{display:flex;flex-direction:column;align-items:center;gap:2mm}
-.chk{font-size:11pt;color:#c62828;white-space:nowrap}
+.stp{display:grid;grid-template-columns:auto auto;gap:.6mm 4mm;font-size:8.5pt;color:#c62828;white-space:nowrap}
+.chk{font-size:10.5pt;color:#c62828;white-space:nowrap}
 .g i.br{border-left:0;position:relative}
 .g i.br::before{content:"";position:absolute;left:-1.6mm;top:-2px;width:2.2mm;height:calc(100% + 1px);border-right:2px solid #111;border-radius:0 70% 70% 0/0 50% 50% 0}
 .ans{color:#c62828}
@@ -159,9 +160,9 @@ const circ=i=>String.fromCharCode(0x2460+i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let GH=66,GW=41;
 const LAY={'43':[61,39],'34':[44,43]};
-function drawGrid(M,heights,show,extraW=0){
+function drawGrid(M,heights,show,extraW=0,extraH=0){
   const R=M.length,C=M[0].length,box=(r,c)=>r>=0&&c>=0&&r<R&&c<C&&!M[r][c].nb;
-  const units=heights.reduce((x,y)=>x+y,0),Cn=extraW?C-1:C,s=Math.min(10.5,GH/units,(GW-extraW)/Cn);
+  const units=heights.reduce((x,y)=>x+y,0),Cn=extraW?C-1:C,s=Math.min(10.5,(GH-extraH)/units,(GW-extraW)/Cn);
   let h='';
   M.forEach((row,r)=>row.forEach((x,c)=>{
     const k=[x.cls||''];if(x.nb)k.push('nb');else{if(!box(r-1,c))k.push('bt');if(!box(r,c-1)&&!/br/.test(x.cls||''))k.push('bl')}
@@ -192,10 +193,10 @@ function ldiv(t,a,b,show){
   M.push([{nb:1,ch:String(b)},...[...A.padStart(D,' ')].map((c,i)=>({ch:c==' '?'':c,cls:i==0?'br':''})),...tail()]);H.push(1);
   const steps=[];
   const labs=[];if(show){let rem=a;const qs=String(s.q).padStart(D,'0');for(let i=0;i<D;i++){const d=+qs[i];if(!d)continue;const m=d*10**(D-1-i),prod=b*m;labs.push(`${b}×${m}`,`${rem}−${prod}`);rem-=prod;steps.push(prod,rem)}}
-  for(let k=0;k<(show?steps.length:W);k++){const v=steps[k],str=v===undefined?'':String(v).padStart(D,' ');M.push([{nb:1},...Array.from({length:D},(_,i)=>({ch:str[i]&&str[i]!=' '?str[i]:'',cls:(k%2==0&&show&&v!==undefined?'ln':'')+(v!==undefined?' ans':'')})),...(X?[{nb:1,cls:'mk',ch:v!==undefined?String.fromCharCode(0x2776+k)+' '+labs[k]:''}]:[])]);H.push(1)}
-  const g=drawGrid(M,H,show,X?15:0);
+  for(let k=0;k<(show?steps.length:W);k++){const v=steps[k],str=v===undefined?'':String(v).padStart(D,' ');M.push([{nb:1},...Array.from({length:D},(_,i)=>({ch:str[i]&&str[i]!=' '?str[i]:'',cls:(k%2==0&&show&&v!==undefined?'ln':'')+(v!==undefined?' ans':'')})),...(X?[{nb:1,cls:'mk',ch:v!==undefined?String.fromCharCode(0x2776+k):''}]:[])]);H.push(1)}
+  const g=drawGrid(M,H,show,0,X?(Math.ceil(labs.length/2)*4.5+12):0);
   if(!show)return g;
-  return `<div class="exw">${g}<div class="chk">${b} × ${s.q}${s.r?' + '+s.r:''} = ${a}</div></div>`;
+  return `<div class="exw">${g}<div class="stp">${labs.map((l,k)=>`<span>${String.fromCharCode(0x2776+k)} ${l}</span>`).join('')}</div><div class="chk">${b} × ${s.q}${s.r?' + '+s.r:''} = ${a}</div></div>`;
 }
 const stamp=(d=new Date())=>{const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}.${z(d.getMonth()+1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
 const STAMP_JS="(()=>{const f=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0'),t=d.getFullYear()+'.'+z(d.getMonth()+1)+'.'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());document.querySelectorAll('.pt').forEach(e=>e.textContent=t)};f();addEventListener('beforeprint',f)})();";
