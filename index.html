@@ -194,9 +194,9 @@ function ldiv(t,a,b,show){
   const steps=[];
   const labs=[];if(show){let rem=a;const qs=String(s.q).padStart(D,'0');for(let i=0;i<D;i++){const d=+qs[i];if(!d)continue;const m=d*10**(D-1-i),prod=b*m;labs.push(`${b}×${m}`,`${rem}−${prod}`);rem-=prod;steps.push(prod,rem)}}
   for(let k=0;k<(show?steps.length:W);k++){const v=steps[k],str=v===undefined?'':String(v).padStart(D,' ');M.push([{nb:1},...Array.from({length:D},(_,i)=>({ch:str[i]&&str[i]!=' '?str[i]:'',cls:(k%2==0&&show&&v!==undefined?'ln':'')+(v!==undefined?' ans':'')})),...(X?[{nb:1,cls:'mk',ch:v!==undefined?String.fromCharCode(0x2776+k):''}]:[])]);H.push(1)}
-  const g=drawGrid(M,H,show,0,X?(Math.ceil(labs.length/2)*4.5+12):0);
+  const g=drawGrid(M,H,show,0,X?(Math.ceil(labs.length/2)*4.5+5):0);
   if(!show)return g;
-  return `<div class="exw">${g}<div class="stp">${labs.map((l,k)=>`<span>${String.fromCharCode(0x2776+k)} ${l}</span>`).join('')}</div><div class="chk">${b} × ${s.q}${s.r?' + '+s.r:''} = ${a}</div></div>`;
+  return `<div class="exw">${g}<div class="stp">${labs.map((l,k)=>`<span>${String.fromCharCode(0x2776+k)} ${l}</span>`).join('')}</div></div>`;
 }
 const stamp=(d=new Date())=>{const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}.${z(d.getMonth()+1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
 const STAMP_JS="(()=>{const f=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0'),t=d.getFullYear()+'.'+z(d.getMonth()+1)+'.'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());document.querySelectorAll('.pt').forEach(e=>e.textContent=t)};f();addEventListener('beforeprint',f)})();";
