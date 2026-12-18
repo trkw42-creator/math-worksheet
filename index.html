@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>겹치지 않는 연산 학습지</title>
+<meta name="claude:search" content="초등 3학년 연산(덧셈, 뺄셈, 곱셈, 나눗셈) 학습지를 번호별로 만들어 인쇄하는 도구입니다. 유형과 난이도를 고르고 학습지 번호를 정하면, 번호가 다른 학습지끼리는 문제가 겹치지 않도록 문제 묶음에서 차례로 뽑습니다. 세로셈을 직접 써 볼 수 있는 점선 격자가 있는 A4 학습지와 정답지를 미리 보고 인쇄용 파일로 받을 수 있습니다. 수학 문제지 생성기, 연산 프린트 만들기.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef1f8,#12151c);--panel:light-dark(#ffffff,#1c2029);--ink:light-dark(#151922,#e9ebf0);--mute:light-dark(#5d6473,#a2a8b5);--line:light-dark(#d6dbe6,#30364300);--acc:#2449c7;--acc2:light-dark(#e3e9fb,#23305a);--warn:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style id="sheetcss">
+.sheet{width:210mm;height:297mm;padding:21mm 19.5mm 13.5mm;background:#fff;color:#111;font-family:"Malgun Gothic","맑은 고딕","Noto Sans KR",sans-serif;display:flex;flex-direction:column;box-sizing:border-box;break-after:page;page-break-after:always;overflow:hidden}
+.sheet:last-child{break-after:auto;page-break-after:auto}
+.sheet{position:relative}
+.sh-id{position:absolute;top:13mm;right:19.5mm;font-size:6.5pt;color:#c4c4c4;letter-spacing:.02em}
+.sh-top{display:flex;justify-content:space-between;align-items:flex-end;gap:4mm;border-bottom:2.5px solid #111;padding-bottom:2.5mm}
+.sh-title{font-size:24pt;font-weight:800;line-height:1.1}
+.sh-title small{display:block;font-size:10.5pt;font-weight:500;color:#555;margin-top:1.5mm}
+.sh-info{display:flex;gap:5mm;font-size:13pt;align-items:flex-end}
+.sh-info i{display:inline-block;border-bottom:1px solid #111;width:15mm;height:9mm;margin-right:1mm;vertical-align:bottom}
+.sh-inst{font-size:14pt;font-weight:700;margin:3mm 0 2.5mm}
+.grid{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));border-top:1px solid #999;border-left:1px solid #999}
+.c{border-right:1px solid #999;border-bottom:1px solid #999;position:relative;padding:2.5mm 3mm 2.5mm 10mm;display:flex;justify-content:center;align-items:flex-start;overflow:hidden}
+.c .n{position:absolute;left:2.2mm;top:2mm;font-size:14pt;font-weight:700}
+.grid.l43{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr))}
+.c{align-items:center}
+.grid.l43 .c{padding:3mm 2mm}
+.c .tag{top:auto!important;left:2mm!important;bottom:2mm}
+.c.ex{background:#f3f3f3}
+.c .tag{position:absolute;left:1.6mm;top:10mm;font-size:8pt;border:1px solid #777;border-radius:1.5mm;padding:0 1mm;color:#444}
+.c .rm{position:absolute;right:3mm;bottom:2mm;font-size:10pt}
+.g{display:grid;line-height:1}
+.g i{font-style:normal;display:flex;align-items:center;justify-content:center;font-size:calc(var(--s)*.66);font-weight:500;border-right:1px dashed #b3b3b3;border-bottom:1px dashed #b3b3b3}
+.g i.bt{border-top:1px dashed #b3b3b3}.g i.bl{border-left:1px dashed #b3b3b3}
+.g i.nb{border:0!important}
+.g i.cy{font-size:calc(var(--s)*.4);color:#999}
+.g i.ln{border-bottom:2px solid #111}
+.g i.cy.ans{color:#c62828}
+.g i.br{border-left:0;position:relative}
+.g i.br::before{content:"";position:absolute;left:-1.6mm;top:-2px;width:2.2mm;height:calc(100% + 1px);border-right:2px solid #111;border-radius:0 70% 70% 0/0 50% 50% 0}
+.ans{color:#c62828}
+.sheet .kh{font-size:18pt;font-weight:800;border-bottom:2.5px solid #111;padding-bottom:3mm;margin-bottom:5mm}
+.kh small{font-size:11pt;font-weight:600;color:#444;margin-left:3mm}
+.kb{display:grid;grid-template-columns:repeat(2,1fr);gap:3.5mm 5mm;align-content:start}
+.kb div{font-size:10.5pt;line-height:1.65;border:1px solid #bbb;border-radius:2mm;padding:2mm 3mm;word-break:keep-all}
+.kb b{display:block;font-size:12pt;margin-bottom:.5mm}
+.kb span{display:inline-block;margin-right:3mm;white-space:nowrap}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--acc);color:#fff;padding:26px 20px 22px}
+header .in{max-width:1240px;margin:0 auto}
+header h1{margin:0;font-size:clamp(28px,4.5vw,44px);line-height:1.05;font-weight:900;letter-spacing:-.02em}
+header p{margin:10px 0 0;max-width:64ch;opacity:.92}
+</style>
+<header><div class="in">
+<h1>겹치지 않는 연산 학습지</h1>
+<p>학습지 번호마다 문제 묶음에서 차례로 뽑기 때문에, 같은 유형·난이도 안에서는 번호가 다르면 문제가 하나도 겹치지 않습니다. 같은 코드와 번호로 만들면 언제든 똑같은 학습지가 다시 나옵니다.</p>
+</div></header>
+
+<style>
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px;display:grid;grid-template-columns:330px minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.ui{background:var(--panel);border-radius:14px;padding:18px;display:grid;gap:14px;position:sticky;top:12px}
+@media(max-width:860px){.ui{position:static}}
+.ui label{display:grid;gap:4px;font-size:14px;font-weight:700}
+.ui select,.ui input[type=text],.ui input[type=number]{width:100%;min-height:44px;font-size:16px;padding:8px 10px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex!important;grid-template-columns:none;align-items:center;gap:10px;font-weight:500!important;min-height:36px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.pool{background:var(--acc2);border-radius:10px;padding:12px 14px;font-size:14px}
+.pool strong{display:block;font-size:26px;line-height:1.15;color:var(--acc)}
+:root[data-theme=dark] .pool strong{color:#9db4ff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .pool strong{color:#9db4ff}}
+.warn{color:var(--warn);font-weight:700;font-size:14px}
+.last{font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:46px;border:0;border-radius:10px;background:var(--acc);color:#fff;font-weight:700;cursor:pointer;padding:0 16px}
+.btn.sub{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn.small{min-height:36px;font-size:14px;padding:0 10px}
+.msg{font-size:14px;color:var(--mute);min-height:1.2em}
+.pv{display:grid;gap:16px;justify-items:center}
+.pv .sheet{box-shadow:0 2px 14px #0003}
+.pvh{width:100%;display:flex;justify-content:space-between;align-items:baseline;color:var(--mute);font-size:14px}
+@media print{@page{size:A4;margin:0}body{background:#fff}header,.ui,.pvh{display:none!important}main{display:block;padding:0;max-width:none}.pv{display:block}.pv .sheet{zoom:1!important;box-shadow:none;margin:0}}
+</style>
+<main>
+<section class="ui" aria-label="학습지 설정">
+<label>유형<select id="type"></select></label>
+<label>난이도<select id="variant"></select></label>
+<label>학습지 코드<input type="text" id="code" value="기본" maxlength="20"></label>
+<div class="row2">
+<label>시작 번호<input type="number" id="start" value="1" min="1"></label>
+<label>몇 장<input type="number" id="count" value="1" min="1" max="60"></label>
+</div>
+<label>문제 배치<select id="lay"><option value="43">가로 4칸 × 세로 3줄</option><option value="34">가로 3칸 × 세로 4줄</option></select></label>
+<label class="chk"><input type="checkbox" id="example" checked> ①번을 답이 적힌 예시로 (②~⑫ 11문항)</label>
+<label class="chk"><input type="checkbox" id="key" checked> 맨 뒤에 정답지 붙이기</label>
+<div class="pool" id="pool"></div>
+<div class="last" id="last"></div>
+<button class="btn" id="go" type="button">인쇄용 파일 받기</button>
+<button class="btn sub" id="print" type="button" hidden>바로 인쇄하기</button>
+<div class="msg" id="msg" role="status"></div>
+</section>
+<section>
+<div class="pvh"><span id="pvinfo"></span><span>미리 보기</span></div>
+<div class="pv" id="pv"></div>
+</section>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ca=(a,b)=>{let c=0,k=0;while(a||b){const s=a%10+b%10+c;c=s>=10?1:0;k+=c;a=Math.floor(a/10);b=Math.floor(b/10)}return k};
+const sb=(a,b)=>{let r=0,k=0;while(a||b){const d=a%10-b%10-r;r=d<0?1:0;k+=r;a=Math.floor(a/10);b=Math.floor(b/10)}return k};
+const mc=(a,b)=>String(a).split('').some(d=>d*b>=10);
+const T=[
+{id:'add3',cols:5,short:'세자리덧셈',name:'세 자리 수의 덧셈',kind:'add',inst:'덧셈을 하세요.',A:[100,999],B:[100,999],v:[['받아올림 1번',(a,b)=>ca(a,b)==1],['받아올림 2번',(a,b)=>ca(a,b)==2],['받아올림 3번',(a,b)=>ca(a,b)==3],['받아올림 있는 문제 섞어서',(a,b)=>ca(a,b)>=1],['받아올림 없음',(a,b)=>ca(a,b)==0]]},
+{id:'sub3',cols:4,short:'세자리뺄셈',name:'세 자리 수의 뺄셈',kind:'sub',inst:'뺄셈을 하세요.',A:[100,999],B:[100,999],pre:(a,b)=>a>b,v:[['받아내림 1번',(a,b)=>sb(a,b)==1],['받아내림 2번',(a,b)=>sb(a,b)==2],['받아내림 있는 문제 섞어서',(a,b)=>sb(a,b)>=1],['받아내림 없음',(a,b)=>sb(a,b)==0]]},
+{id:'mul21',cols:4,short:'두자리곱하기한자리',name:'(두 자리 수)×(한 자리 수)',kind:'mul',inst:'곱셈을 하세요.',A:[11,99],B:[2,9],v:[['올림 있음',mc],['올림 없음',(a,b)=>!mc(a,b)],['섞어서',()=>true]]},
+{id:'mul31',cols:5,short:'세자리곱하기한자리',name:'(세 자리 수)×(한 자리 수)',kind:'mul',inst:'곱셈을 하세요.',A:[100,999],B:[2,9],v:[['올림 있음',mc],['올림 없음',(a,b)=>!mc(a,b)],['섞어서',()=>true]]},
+{id:'mul22',cols:5,short:'두자리곱하기두자리',name:'(두 자리 수)×(두 자리 수)',kind:'mul',inst:'곱셈을 하세요.',A:[11,99],B:[11,99],v:[['(몇십몇)×(몇십몇)',(a,b)=>a%10&&b%10],['(몇십몇)×(몇십)',(a,b)=>a%10&&b%10==0],['섞어서',()=>true]]},
+{id:'div1',dd:2,work:2,short:'곱셈구구나눗셈',name:'곱셈구구로 하는 나눗셈',kind:'div',inst:'나눗셈을 하세요.',A:[2,89],B:[2,9],v:[['나머지 없음',(a,b)=>a%b==0&&a/b>=2&&a/b<=9],['나머지 있음',(a,b)=>a%b>0&&a>b&&Math.floor(a/b)<=9]]},
+{id:'div21',dd:2,work:4,short:'두자리나누기한자리',name:'(두 자리 수)÷(한 자리 수)',kind:'div',inst:'나눗셈을 하세요.',A:[10,99],B:[2,9],pre:(a,b)=>Math.floor(a/b)>=10,v:[['나머지 없음',(a,b)=>a%b==0],['나머지 있음',(a,b)=>a%b>0],['섞어서',()=>true]]},
+{id:'div31',dd:3,work:6,short:'세자리나누기한자리',name:'(세 자리 수)÷(한 자리 수)',kind:'div',inst:'나눗셈을 하세요.',A:[100,999],B:[2,9],v:[['나머지 없음',(a,b)=>a%b==0],['나머지 있음',(a,b)=>a%b>0],['섞어서',()=>true]]}
+];
+const PER=12;
+const hash=s=>{let h=2166136261;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)}return h>>>0};
+const rng=seed=>()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const cache={};
+function pool(t,vi,code){
+  const key=t.id+'|'+vi+'|'+code;
+  if(cache[key])return cache[key];
+  const f=t.v[vi][1],out=[];
+  for(let a=t.A[0];a<=t.A[1];a++)for(let b=t.B[0];b<=t.B[1];b++){if(t.pre&&!t.pre(a,b))continue;if(f(a,b))out.push(a*1000+b)}
+  const arr=Int32Array.from(out),r=rng(hash(code+'|'+t.id+'|'+vi));
+  for(let i=arr.length-1;i>0;i--){const j=Math.floor(r()*(i+1)),x=arr[i];arr[i]=arr[j];arr[j]=x}
+  return cache[key]=arr;
+}
+function solve(t,a,b){
+  if(t.kind=='add')return{ans:a+b,txt:String(a+b)};
+  if(t.kind=='sub')return{ans:a-b,txt:String(a-b)};
+  if(t.kind=='mul')return{ans:a*b,txt:String(a*b)};
+  const q=Math.floor(a/b),r=a%b;return{q,r,txt:r?q+' … '+r:String(q)};
+}
+const circ=i=>String.fromCharCode(0x2460+i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let GH=66,GW=41;
+const LAY={'43':[61,39],'34':[44,43]};
+function drawGrid(M,heights,show){
+  const R=M.length,C=M[0].length,box=(r,c)=>r>=0&&c>=0&&r<R&&c<C&&!M[r][c].nb;
+  const units=heights.reduce((x,y)=>x+y,0),s=Math.min(10.5,GH/units,GW/C);
+  let h='';
+  M.forEach((row,r)=>row.forEach((x,c)=>{
+    const k=[x.cls||''];if(x.nb)k.push('nb');else{if(!box(r-1,c))k.push('bt');if(!box(r,c-1)&&!/br/.test(x.cls||''))k.push('bl')}
+    h+=`<i class="${k.join(' ')}">${x.ch||''}</i>`}));
+  return `<div class="g" style="--s:${s.toFixed(2)}mm;grid-template-columns:repeat(${C},${s.toFixed(2)}mm);grid-template-rows:${heights.map(u=>(u*s).toFixed(2)+'mm').join(' ')}">${h}</div>`;
+}
+function carryStr(t,a,b,C){
+  const out=Array(C-1).fill(' ');let c=0,pos=C-2;
+  if(t.kind=='add'){while(a||b||c){const x=a%10+b%10+c;c=x>=10?1:0;a=Math.floor(a/10);b=Math.floor(b/10);pos--;if(c&&(a||b)&&pos>=0)out[pos]=String(c)}}
+  else if(t.kind=='mul'&&b<10){while(a){const x=(a%10)*b+c;c=Math.floor(x/10);a=Math.floor(a/10);pos--;if(c&&a&&pos>=0)out[pos]=String(c)}}
+  return out.join('');
+}
+function vert(t,a,b,show){
+  const op={add:'+',sub:'−',mul:'×'}[t.kind],s=solve(t,a,b),L=LO,C=L.cols,M=[],H=[];
+  const row=(str,first,cls,hh=1)=>{const p=str.padStart(C-1,' ');M.push([{ch:first,cls},...[...p].map(ch=>({ch:ch==' '?'':ch,cls}))]);H.push(hh)};
+  if(L.carry)row(show?carryStr(t,a,b,C):'','',show?'cy ans':'cy',.6);
+  row(String(a),'');
+  row(String(b),op,'ln');
+  if(t.id=='mul22'){row(show?String(a*(b%10)):'','',show?'ans':'');row(show?String(a*Math.floor(b/10)*10):'','',show?'ln ans':'')}
+  row(show?String(s.ans):'','',show?'ans':'');
+  return drawGrid(M,H,show);
+}
+function ldiv(t,a,b,show){
+  const s=solve(t,a,b),A=String(a),D=LO.dd,W=LO.work,M=[],H=[];
+  const Q=show?String(s.q).padStart(D,' '):''.padStart(D,' ');
+  M.push([{nb:1},...[...Q].map(c=>({ch:c==' '?'':c,cls:'ln'+(show?' ans':'')}))]);H.push(1);
+  M.push([{nb:1,ch:String(b)},...[...A.padStart(D,' ')].map((c,i)=>({ch:c==' '?'':c,cls:i==0?'br':''}))]);H.push(1);
+  const steps=[];
+  if(show){let rem=a;const qs=String(s.q).padStart(D,'0');for(let i=0;i<D;i++){const d=+qs[i];if(!d)continue;const prod=b*d*10**(D-1-i);rem-=prod;steps.push(prod,rem)}}
+  for(let k=0;k<W;k++){const v=steps[k],str=v===undefined?'':String(v).padStart(D,' ');M.push([{nb:1},...Array.from({length:D},(_,i)=>({ch:str[i]&&str[i]!=' '?str[i]:'',cls:(k%2==0&&show&&v!==undefined?'ln':'')+(v!==undefined?' ans':'')}))]);H.push(1)}
+  return drawGrid(M,H,show);
+}
+const stamp=(d=new Date())=>{const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}.${z(d.getMonth()+1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
+const STAMP_JS="(()=>{const f=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0'),t=d.getFullYear()+'.'+z(d.getMonth()+1)+'.'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());document.querySelectorAll('.pt').forEach(e=>e.textContent=t)};f();addEventListener('beforeprint',f)})();";
+let LO={};const loCache={};
+function layoutFor(t,vi,code){
+  const key=t.id+'|'+vi;if(loCache[key])return loCache[key];
+  const P=pool(t,vi,code);let r;
+  if(t.kind=='div'){let dd=0,st=0;for(const x of P){const a=Math.floor(x/1000),b=x%1000,q=Math.floor(a/b);dd=Math.max(dd,String(a).length);st=Math.max(st,[...String(q)].filter(c=>c!='0').length)}r={dd,work:st*2}}
+  else{let len=0,carry=false;for(const x of P){const a=Math.floor(x/1000),b=x%1000,v=solve(t,a,b).ans;len=Math.max(len,String(a).length,String(b).length,String(v).length);if(!carry){if(t.kind=='add')carry=ca(a,b)>0;else if(t.kind=='sub')carry=sb(a,b)>0;else carry=t.id!='mul22'&&mc(a,b)}}r={cols:len+1,carry}}
+  return loCache[key]=r;
+}
+function sheetProblems(t,vi,code,n){
+  const P=pool(t,vi,code),max=Math.floor(P.length/PER),wrap=n>max,k=(n-1)%max;
+  return{probs:Array.from(P.slice(k*PER,k*PER+PER),x=>[Math.floor(x/1000),x%1000]),wrap};
+}
+function sheetHTML(t,vi,code,n,ex,lay='43'){
+  [GH,GW]=LAY[lay];LO=layoutFor(t,vi,code);
+  const {probs,wrap}=sheetProblems(t,vi,code,n);
+  const cells=probs.map(([a,b],i)=>{const isEx=ex&&i==0;return `<div class="c${isEx?' ex':''}"><span class="n">${circ(i)}</span>${isEx?'<span class="tag">예시</span>':''}${t.kind=='div'?ldiv(t,a,b,isEx):vert(t,a,b,isEx)}</div>`}).join('');
+  return `<div class="sheet"><div class="sh-id">${t.id}-${vi+1} · No.${n} · ${esc(code)}${wrap?' · 반복':''} · <span class="pt">${stamp()}</span></div>
+<div class="sh-top"><div class="sh-title">매일수학<small>${t.name} · ${t.v[vi][0]}</small></div>
+<div class="sh-info"><span><i></i>월</span><span><i></i>일</span><span><i></i>번</span></div></div>
+<div class="sh-inst">${t.inst}</div><div class="grid l${lay}">${cells}</div></div>`;
+}
+function keyHTML(t,vi,code,nums){
+  const blocks=nums.map(n=>{const {probs}=sheetProblems(t,vi,code,n);return `<div><b>No. ${n}</b>${probs.map(([a,b],i)=>`<span>${circ(i)} ${solve(t,a,b).txt}</span>`).join('')}</div>`});
+  let h='';for(let i=0;i<blocks.length;i+=16)h+=`<div class="sheet"><div class="kh">정답 — ${t.name}<small>${t.v[vi][0]} · 코드 ${esc(code)}</small></div><div class="kb">${blocks.slice(i,i+16).join('')}</div></div>`;
+  return h;
+}
+function state(){
+  const t=T[+$('type').value]||T[0],vi=Math.min(+$('variant').value||0,t.v.length-1);
+  const code=($('code').value.trim()||'기본');
+  const start=Math.max(1,parseInt($('start').value)||1),count=Math.min(60,Math.max(1,parseInt($('count').value)||1));
+  return{t,vi,code,start,count,ex:$('example').checked,key:$('key').checked,lay:$('lay').value=='34'?'34':'43'};
+}
+function allHTML(s){
+  const nums=Array.from({length:s.count},(_,i)=>s.start+i);
+  return nums.map(n=>sheetHTML(s.t,s.vi,s.code,n,s.ex,s.lay)).join('')+(s.key?keyHTML(s.t,s.vi,s.code,nums):'');
+}
+let LS={};try{LS=JSON.parse(localStorage.getItem('nolap-last')||'{}')}catch(e){}
+const saveLS=()=>{try{localStorage.setItem('nolap-last',JSON.stringify(LS))}catch(e){}};
+function fillVariants(){const t=T[+$('type').value]||T[0],old=$('variant').value;$('variant').innerHTML=t.v.map((v,i)=>`<option value="${i}">${v[0]}</option>`).join('');if(old&&+old<t.v.length)$('variant').value=old}
+function fit(){const pv=$('pv'),w=pv.clientWidth,px=210*96/25.4,z=Math.min(1,(w-4)/px);pv.querySelectorAll('.sheet').forEach(e=>e.style.zoom=z.toFixed(3))}
+function render(){
+  const s=state(),P=pool(s.t,s.vi,s.code),max=Math.floor(P.length/PER),end=s.start+s.count-1;
+  $('pool').innerHTML=`이 조건에서 서로 다른 문제 ${P.length.toLocaleString()}개<strong>겹치지 않는 학습지 ${max.toLocaleString()}장</strong>${end>max?`<span class="warn">${max+1}번부터는 문제 묶음을 한 바퀴 돌아 1번과 같은 문제가 다시 나옵니다. 코드를 바꾸면 새 묶음으로 시작합니다.</span>`:'1번부터 '+max.toLocaleString()+'번까지 어떤 두 장을 골라도 같은 문제가 없습니다.'}`;
+  const lk=s.code+'|'+s.t.id+'|'+s.vi,last=LS[lk];
+  $('last').innerHTML=last?`이 조건으로 지난번에 ${last}번까지 받으셨습니다. <button class="btn sub small" id="cont" type="button">${last+1}번부터 이어서</button>`:'이 조건으로 받은 기록이 아직 없습니다.';
+  if(last)$('cont').onclick=()=>{$('start').value=last+1;render()};
+  $('pvinfo').textContent=`No. ${s.start}${s.count>1?' ~ '+end:''} · ${s.count}장${s.key?' + 정답지':''}`;
+  $('pv').innerHTML=allHTML(s);fit();
+}
+function record(){const s=state(),lk=s.code+'|'+s.t.id+'|'+s.vi,end=s.start+s.count-1;LS[lk]=Math.max(LS[lk]||0,end);saveLS();render()}
+$('type').innerHTML=T.map((t,i)=>`<option value="${i}">${t.name}</option>`).join('');
+fillVariants();
+let tm;const later=()=>{clearTimeout(tm);tm=setTimeout(render,180)};
+$('type').addEventListener('change',()=>{fillVariants();render()});
+['variant','example','key','lay'].forEach(i=>$(i).addEventListener('change',render));
+['code','start','count'].forEach(i=>$(i).addEventListener('input',later));
+new ResizeObserver(fit).observe($('pv'));
+const inFrame=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+if(!inFrame){$('print').hidden=false}
+$('print').onclick=()=>{record();render();window.print()};
+addEventListener('beforeprint',()=>{const t=stamp();document.querySelectorAll('.pt').forEach(e=>e.textContent=t)});
+let dl=null;
+$('go').onclick=async()=>{
+  const s=state(),end=s.start+s.count-1;
+  const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${s.t.name} No.${s.start}-${end}</title><style>@page{size:A4;margin:0}body{margin:0;background:#888}@media screen{.sheet{margin:10px auto}}${$('sheetcss').textContent}</style></head><body>${allHTML(s)}<script>${STAMP_JS}addEventListener('load',()=>setTimeout(()=>print(),400))<\/script></body></html>`;
+  const filename=`연산학습지_${s.t.short}_${s.vi+1}_No${s.start}-${end}.html`;
+  if(!inFrame||!dl){
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=filename;document.body.appendChild(a);a.click();a.remove();
+    record();$('msg').textContent='파일을 받았습니다. 열면 인쇄 창이 바로 뜹니다.';return;
+  }
+  try{await dl.save({filename,data:html});record();$('msg').textContent='파일을 받았습니다. 열면 인쇄 창이 바로 뜹니다.'}
+  catch(e){try{await dl.save({filename,data:new Blob([html],{type:'text/html'})});record();$('msg').textContent='파일을 받았습니다. 열면 인쇄 창이 바로 뜹니다.'}catch(e2){$('msg').textContent='파일 받기가 취소되었거나 막혔습니다. 다시 눌러 주세요.'}}
+};
+if(window.claude?.use){window.claude.use('downloads').then(d=>{dl=d}).catch(()=>{})}
+render();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
