@@ -2498,10 +2498,8 @@ function ldiv(t,a,b,show){
   M.push([{nb:1,ch:String(b)},...[...A.padStart(D,' ')].map((c,i)=>({ch:c==' '?'':c,cls:i==0?'br':''}))]);H.push(1);
   const steps=[];
   if(show){let rem=a;const qs=String(s.q).padStart(D,'0');for(let i=0;i<D;i++){const d=+qs[i];if(!d)continue;const prod=b*d*10**(D-1-i);rem-=prod;steps.push(prod,rem)}}
-  for(let k=0;k<W;k++){const v=steps[k],str=v===undefined?'':String(v).padStart(D,' ');M.push([{nb:1,ch:show&&k%2==0&&v!==undefined?'−':'',cls:'ans'},...Array.from({length:D},(_,i)=>({ch:str[i]&&str[i]!=' '?str[i]:'',cls:'w'+(k%2==0&&show&&v!==undefined?' ln':'')+(v!==undefined?' ans':'')}))]);H.push(1)}
-  const g=drawGrid(M,H,show,LO.hasR?12:0);
-  if(!LO.hasR)return g;
-  return `<div class="dw">${g}<div class="rbw"><span>나머지</span><b class="rb w a${X}">${show?s.r:''}</b></div></div>`;
+  for(let k=0;k<W;k++){const v=steps[k],str=v===undefined?'':String(v).padStart(D,' ');M.push([{nb:1,ch:show&&k%2==0&&v!==undefined?'−':'',cls:'ans'},...Array.from({length:D},(_,i)=>({ch:str[i]&&str[i]!=' '?str[i]:'',cls:'w k'+k+(k%2==0&&show&&v!==undefined?' ln':'')+(v!==undefined?' ans':'')}))]);H.push(1)}
+  return drawGrid(M,H,show);
 }
 const stamp=(d=new Date())=>{const z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}.${z(d.getMonth()+1)}.${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`};
 const STAMP_JS="(()=>{const f=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0'),t=d.getFullYear()+'.'+z(d.getMonth()+1)+'.'+z(d.getDate())+' '+z(d.getHours())+':'+z(d.getMinutes());document.querySelectorAll('.pt').forEach(e=>e.textContent=t)};f();addEventListener('beforeprint',f)})();";

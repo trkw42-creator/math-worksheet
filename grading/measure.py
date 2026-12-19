@@ -17,11 +17,11 @@ async ([ti,vi,lay,ex])=>{
   const n=R(c.querySelector('.n'));
   const union=els=>{if(!els.length)return null;const rs=els.map(R);const x0=Math.min(...rs.map(r=>r[0])),y0=Math.min(...rs.map(r=>r[1])),x1=Math.max(...rs.map(r=>r[0]+r[2])),y1=Math.max(...rs.map(r=>r[1]+r[3]));return [x0,y0,+(x1-x0).toFixed(2),+(y1-y0).toFixed(2)]};
   const ans=[];const gA=[...c.querySelectorAll('.g i.a')];if(gA.length)ans.push({k:'main',r:rel(union(gA))});
-  const rb=c.querySelector('.rb');if(rb)ans.push({k:'rem',r:rel(R(rb))});
+  const rows=[];for(let k=0;k<8;k++){const e=[...c.querySelectorAll('.g i.k'+k)];if(!e.length)break;rows.push(rel(union(e)))}
   const w=[...c.querySelectorAll('.w')].map(e=>rel(R(e)));
   const grid=rel(R(c.querySelector('.g')));
   const inst=R(sh.querySelector('.sh-inst'));
-  return {cells:cells.map(R),num:rel(n),ans,w,grid,inst,
+  return {cells:cells.map(R),num:rel(n),ans,rows,w,grid,inst,
     marks:[...sh.querySelectorAll('.cm')].map(R), qr:R(sh.querySelector('.sh-qr'))};
 }
 """

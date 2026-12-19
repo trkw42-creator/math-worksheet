@@ -11,7 +11,7 @@
 
 reads.json 형식 (쪽 번호는 1부터, 문항 번호는 2~12)
   {"1": {"2": "910", "3": "", ...},          ← 덧셈·뺄셈·곱셈: 답 숫자, 빈칸은 ""
-   "2": {"2": "84,5", "3": "103,0", ...}}    ← 나머지 칸이 있는 나눗셈: "몫,나머지"
+   "2": {"2": "84,5", "3": "103,0", ...}}    ← 나머지가 나오는 나눗셈: "몫,나머지"
   python3 maeil.py zoom 작업폴더/job.json 쪽 문항   ← 애매한 칸 하나만 크게 보기
   다시 풀어 온 장: {"3": {"regrade": true, "prev": 7, "5": "640", "9": "77"}}
      → 적힌 문항만 다시 채점하고, 새 점수를 원래 점수 바로 밑에 쓴다.
@@ -85,6 +85,10 @@ def pool(tid, vi, seed):
 def problems(tid, vi, seed, n):
     P = pool(tid, vi, seed); mx = len(P) // PER; k = (n - 1) % mx
     return [(x // 1000, x % 1000) for x in P[k * PER:k * PER + PER]]
+
+def has_rem(tid, vi):
+    """나머지가 나올 수 있는 나눗셈 난이도인가 (나머지 없음 난이도면 몫만 채점)."""
+    return T[tid]['kind'] == 'div' and not (vi == 0)
 
 def answer(tid, a, b):
     kind = T[tid]['kind']
@@ -193,6 +197,17 @@ def _label_font(size):
             except Exception: pass
     return ImageFont.load_default()
 
+def last_ink_row(canon, cell, rows, inset=0.9, thr=0.012):
+    """계산 칸에서 연필 자국이 있는 가장 아래 줄 번호 (없으면 None)."""
+    cv2, np = _cv()
+    g = cv2.cvtColor(canon, cv2.COLOR_BGR2GRAY); last = None
+    for k, r in enumerate(rows):
+        x, y, w, h = abs_rect(cell, r)
+        sub = g[int((y + inset) * PXMM):int((y + h - inset) * PXMM), int((x + inset) * PXMM):int((x + w - inset) * PXMM)]
+        if sub.size and (sub < 150).mean() > thr:
+            last = k
+    return last
+
 def prepare(pdf, outdir):
     cv2, np = _cv()
     from PIL import Image, ImageDraw
@@ -209,19 +224,28 @@ def prepare(pdf, outdir):
         rec.update(q=q, expected={str(i + 1): answer(q['tid'], a, b) for i, (a, b) in enumerate(probs)},
                    problems={str(i + 1): [a, b] for i, (a, b) in enumerate(probs)})
         start = 1 if q['ex'] else 0
-        tiles = []
+        tiles = []; rem = has_rem(q['tid'], q['vi']); rec['last_rows'] = {}
         for i in range(start, 12):
-            cell = g['cells'][i]; parts = []
-            for an in g['ans']:
-                c = crop_mm(canon, abs_rect(cell, an['r']))
-                parts.append(c)
+            cell = g['cells'][i]
+            parts = [crop_mm(canon, abs_rect(cell, an['r'])) for an in g['ans']]
+            if rem and g.get('rows'):
+                k = last_ink_row(canon, cell, g['rows'])
+                rec['last_rows'][str(i + 1)] = k
+                if k is None:
+                    parts.append(np.full_like(parts[0], 255))
+                else:
+                    ks = [j for j in (k - 1, k) if j >= 0]
+                    parts.append(np.vstack([crop_mm(canon, abs_rect(cell, g['rows'][j]), pad=0.6) for j in ks]))
             hh = max(p.shape[0] for p in parts)
-            parts = [cv2.copyMakeBorder(p, 0, hh - p.shape[0], 0, 8, cv2.BORDER_CONSTANT, value=(255, 255, 255)) for p in parts]
-            tiles.append((CIRC[i], np.hstack(parts)))
+            parts = [cv2.copyMakeBorder(p, 0, hh - p.shape[0], 0, 0, cv2.BORDER_CONSTANT, value=(255, 255, 255)) for p in parts]
+            sep = np.full((hh, 10, 3), 255, np.uint8); sep[:, 4:6] = (200, 120, 0)
+            row = parts[0]
+            for p_ in parts[1:]: row = np.hstack([row, sep, p_])
+            tiles.append((CIRC[i], row))
         strips.append((pi, tiles))
         job['pages'].append(rec)
     # 답 칸 모아 붙이기: 쪽마다 6칸씩 두 줄, 한 장에 4쪽씩
-    TH, TW, COLS = 54, 220, 6; files = []
+    TH, TW, COLS = 62, 230, 6; files = []
     font = _label_font(22); big = _label_font(26)
     for bi in range(0, len(strips), 4):
         blocks = []
@@ -250,7 +274,7 @@ def prepare(pdf, outdir):
     if nomark: print('모서리 표시를 못 찾은 쪽(쪽 전체 기준으로 처리):', nomark)
     kinds = {p['q']['tid'] for p in job['pages'] if 'q' in p}
     if any(k.startswith('div') for k in kinds):
-        print('나눗셈: 이미지에는 몫 칸과 나머지 칸이 나란히 있다. reads.json에는 "몫,나머지"로 적는다(나머지 칸이 없으면 몫만).')
+        print('나눗셈: 주황 세로줄 왼쪽은 몫 줄, 오른쪽은 계산 칸의 마지막 두 줄이다. 오른쪽의 아래 줄 숫자가 나머지 → "몫,나머지". 오른쪽이 비면 나머지는 "". 나머지 없음 난이도는 몫만.')
 
 # ---------------------------------------------------------------- 그리기
 RED = (200, 28, 32)
@@ -338,7 +362,7 @@ def finish(jobf, readsf, outpdf):
         pi = rec['page']; pg = src[pi - 1]
         if 'q' not in rec:
             out.insert_pdf(src, from_page=pi - 1, to_page=pi - 1); summary.append((pi, None, rec.get('error'))); continue
-        q = rec['q']; g = geo_for(q); tid = q['tid']; has_rem = any(a['k'] == 'rem' for a in g['ans'])
+        q = rec['q']; g = geo_for(q); tid = q['tid']; hr = has_rem(tid, q['vi'])
         H = np.array(rec['H']); Hinv = np.linalg.inv(H)
         r = reads.get(str(pi), {}); regrade = bool(r.get('regrade'))
         h, w = img.shape[:2]; px = w / 1248.0       # 표시 크기 기준: 쪽 폭 1248px
@@ -348,7 +372,7 @@ def finish(jobf, readsf, outpdf):
         for no in items:
             key = str(no)
             if regrade and key not in r: continue
-            ok = is_right(tid, rec['expected'][key], r.get(key, ''), has_rem)
+            ok = is_right(tid, rec['expected'][key], r.get(key, ''), hr)
             cell = g['cells'][no - 1]
             if ok:
                 right += 1; nx, ny = cell[0] + g['num'][0] + g['num'][2] / 2, cell[1] + g['num'][1] + g['num'][3] / 2
